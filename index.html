@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Songduell</title>
+<meta name="description" content="Das Song-Battle für Freunde, Discord und Streams: Songs einreichen, 1 gegen 1 abstimmen, Sieger küren.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='11' cy='16' r='10' fill='%23e2322a'/><circle cx='21' cy='16' r='10' fill='%232453d6'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#131318);--ink:light-dark(#16161a,#f2efe8);--mut:light-dark(#5b5954,#a7a49d);--card:light-dark(#fff,#1e1e26);--line:light-dark(#d8d2c4,#34343f);--red:#e2322a;--blue:#2453d6;--gold:#f2b705}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;letter-spacing:.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(44px,9vw,84px)}h2{font-size:clamp(28px,5vw,40px)}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(18px,4vw,48px) max(4vw,16px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.logo{font-family:Anton,sans-serif;font-size:26px;color:inherit;text-decoration:none}.logo b{color:var(--red);font-weight:400}.logo i{color:var(--blue);font-style:normal}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero p{font-size:18px;color:var(--mut);max-width:34em}.hero svg{width:100%;height:auto;display:block}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:28px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.panel h2{font-size:28px;margin-bottom:12px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input,select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button,.btn{font:inherit;font-weight:800;font-size:15px;min-height:44px;padding:10px 18px;border-radius:10px;border:0;cursor:pointer;background:var(--ink);color:var(--bg);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.red{background:var(--red);color:#fff}button.blue{background:var(--blue);color:#fff}
+button.ghost,.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>input{flex:1 1 200px}
+.mt{margin-top:16px}.mut{color:var(--mut);font-size:14px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+.steps div{border-top:3px solid var(--ink);padding-top:10px}.steps b{display:block;font-size:17px}
+.code{font-family:Anton,sans-serif;font-size:clamp(44px,9vw,72px);letter-spacing:.08em;line-height:1}
+.list{list-style:none;padding:0;margin:12px 0 0}
+.list li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.list .t{flex:1;overflow:hidden}.list .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{font-size:12px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--line);white-space:nowrap}
+.x{min-height:36px;padding:4px 12px;background:transparent;color:var(--mut);border:1px solid var(--line)}
+.arena{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;margin-top:18px}
+.corner{border-radius:18px;padding:22px;color:#fff;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden}
+.corner.a{background:var(--red)}.corner.b{background:var(--blue)}
+.corner::after{content:"";position:absolute;right:-60px;bottom:-60px;width:200px;height:200px;border-radius:50%;background:repeating-radial-gradient(circle,#0000 0 6px,#ffffff14 6px 7px);pointer-events:none}
+.corner .chip{background:#ffffff2e;color:#fff;align-self:flex-start}
+.corner .song{font-family:Anton,sans-serif;font-size:clamp(26px,4vw,38px);line-height:1.08;overflow-wrap:anywhere}
+.corner .by{opacity:.85}
+.corner .btn,.corner button{background:#fff;color:#16161a;position:relative;z-index:1}
+.corner .ghost{background:transparent;color:#fff;border-color:#ffffff80}
+.corner.chosen{outline:5px solid var(--gold);outline-offset:3px}
+.embed{position:relative;z-index:1;border-radius:12px;overflow:hidden;background:#0003}
+.embed iframe{display:block;width:100%;border:0}
+.votes{display:flex;align-items:baseline;gap:8px;margin-top:auto}.votes b{font-family:Anton,sans-serif;font-weight:400;font-size:48px;line-height:1}
+.bar{height:8px;border-radius:9px;background:#ffffff40;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#fff;transition:width .4s}
+.vs{align-self:center;font-family:Anton,sans-serif;font-size:44px;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.champ{background:var(--gold);color:#16161a;border-radius:20px;padding:28px}
+.champ .song{font-family:Anton,sans-serif;font-size:clamp(34px,6vw,60px);line-height:1.05;overflow-wrap:anywhere}
+.champ a{color:#16161a;font-weight:800}
+ol.rank{padding-left:1.6em}ol.rank li{padding:6px 0;border-bottom:1px solid var(--line)}
+.share{display:flex;gap:8px;margin-top:10px}.share input{font-size:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;z-index:9}
+.toast.on{opacity:1}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin-right:6px}.dot.on{background:#1fa64a}
+.coinbox{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#000a;perspective:900px;animation:fade .3s}
+.coin{width:190px;height:190px;position:relative;transform-style:preserve-3d;animation:flip 3s cubic-bezier(.2,.7,.25,1) forwards}
+.coin div{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;backface-visibility:hidden;font-family:Anton,sans-serif;font-size:30px;color:#fff;text-align:center;line-height:1.1;border:10px solid var(--gold);box-shadow:inset 0 0 0 4px #0003,0 20px 40px #0006}
+.coin .fa{background:var(--red)}.coin .fb{background:var(--blue);transform:rotateY(180deg)}
+.coinbox p{position:absolute;bottom:18%;left:0;right:0;text-align:center;color:#fff;font-family:Anton,sans-serif;font-size:clamp(28px,6vw,44px);opacity:0;animation:fade .4s 3s forwards}
+@keyframes flip{0%{transform:translateY(0) rotateY(0)}45%{transform:translateY(-160px) rotateY(calc(var(--r)*.5))}100%{transform:translateY(0) rotateY(var(--r))}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.coin{animation-duration:.01s}.coinbox p{animation-delay:0s}}
+@media(max-width:700px){.hero,.grid2,.steps{grid-template-columns:minmax(0,1fr)}
+ .arena{grid-template-columns:minmax(0,1fr)}.vs{justify-self:center;width:60px;height:60px;font-size:32px;margin:-30px 0;z-index:2}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><h1>Songduell</h1><p>Lädt…</p></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okUrl=u=>/^https:\/\/[^\s]+$/i.test(u||'')?u:'';
+const plat=u=>{u=(u||'').toLowerCase();return u.includes('youtu')?'YouTube':u.includes('spotify')?'Spotify':u.includes('soundcloud')?'SoundCloud':u.includes('music.apple')?'Apple Music':u.includes('suno')?'Suno':u?'Link':'Ohne Link'};
+const store={get(){try{return JSON.parse(localStorage.getItem('songduell'))||{}}catch(e){return{}}},set(v){try{localStorage.setItem('songduell',JSON.stringify(v))}catch(e){}}};
+const app=$('#app');let toastT;
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2800)};
+
+let S=store.get(),V=null,es=null,shell='',online=false;
+
+/* Player-Einbettung für die Plattformen */
+function embed(u){u=okUrl(u);if(!u)return'';let m,src='',h=152;
+  if(m=u.match(/(?:youtube\.com\/(?:watch\?.*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/))return `<div class="embed" style="aspect-ratio:16/9"><iframe style="height:100%" src="https://www.youtube-nocookie.com/embed/${m[1]}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="YouTube-Player"></iframe></div>`;
+  if(m=u.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|episode)\/([A-Za-z0-9]+)/))src=`https://open.spotify.com/embed/${m[1]}/${m[2]}`;
+  else if(/^https:\/\/(www\.|m\.)?soundcloud\.com\//i.test(u)){src='https://w.soundcloud.com/player/?visual=false&url='+encodeURIComponent(u);h=166}
+  else if(m=u.match(/^https:\/\/music\.apple\.com(\/.*)$/i)){src='https://embed.music.apple.com'+m[1];h=175}
+  else if(m=u.match(/suno\.com\/song\/([\w-]+)/i)){src='https://suno.com/embed/'+m[1];h=240}
+  return src?`<div class="embed"><iframe style="height:${h}px" src="${esc(src)}" allow="autoplay; clipboard-write; encrypted-media" loading="lazy" title="Player"></iframe></div>`:''}
+
+async function api(a,body){try{const r=await fetch('/api/'+a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok){toast(j.error||'Fehler');return null}return j}catch(e){toast('Keine Verbindung zum Server');return null}}
+const H=(a,b={})=>api(a,{code:S.code,hostKey:S.hostKey,...b});
+const P=(a,b={})=>api(a,{code:S.code,pid:S.pid,...b});
+
+function connect(){if(es)es.close();V=null;shell='';render();
+  const q=new URLSearchParams({code:S.code});if(S.hostKey)q.set('hostKey',S.hostKey);if(S.pid)q.set('pid',S.pid);
+  es=new EventSource('/events?'+q);
+  es.onmessage=e=>{online=true;V=JSON.parse(e.data);
+    render()};
+  es.addEventListener('ended',()=>{leave('Der Host hat das Spiel beendet')});
+  es.onerror=()=>{online=false;dot();if(es.readyState===2){leave('Spiel nicht gefunden – vielleicht ist es abgelaufen')}}}
+function leave(msg){if(es)es.close();es=null;V=null;S={name:S.name};store.set(S);history.replaceState(null,'','/');shell='';render();if(msg)toast(msg)}
+const dot=()=>{const d=$('#dot');if(d)d.className='dot'+(online?' on':'')};
+
+/* ---------- Ansichten ---------- */
+const link=(s,c='btn ghost')=>okUrl(s.u)?`<a class="${c}" href="${esc(s.u)}" target="_blank" rel="noopener">Anhören ↗</a>`:'';
+const hdr=x=>`<div class="top"><a class="logo" href="/"><b>SONG</b><i>DUELL</i></a><div class="row">${x||''}</div></div>`;
+const joinUrl=()=>location.origin+'/?c='+S.code;
+const art=`<svg viewBox="0 0 400 260" role="img" aria-label="Zwei Schallplatten treffen aufeinander"><defs><radialGradient id="g" cx="40%" cy="35%"><stop offset="0" stop-color="#3a3a44"/><stop offset="1" stop-color="#0e0e12"/></radialGradient><g id="rec"><circle r="96" fill="url(#g)"/><circle r="96" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="22" stroke-dasharray="1 5"/><circle r="70" fill="none" stroke="#fff" stroke-opacity=".12"/><circle r="50" fill="none" stroke="#fff" stroke-opacity=".1"/></g></defs>
+<ellipse cx="200" cy="236" rx="180" ry="14" fill="#000" opacity=".15"/>
+<g transform="translate(112 128) rotate(-12)"><use href="#rec"/><circle r="34" fill="#e2322a"/><circle r="4" fill="#f4f1ea"/></g>
+<g transform="translate(288 128) rotate(12)"><use href="#rec"/><circle r="34" fill="#2453d6"/><circle r="4" fill="#f4f1ea"/></g>
+<path d="M200 40l14 50 46-20-32 40 44 22-50 4 10 48-32-38-32 38 10-48-50-4 44-22-32-40 46 20z" fill="#f2b705"/>
+<text x="200" y="146" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="46" fill="#16161a">VS</text></svg>`;
+
+function vStart(){const c=new URLSearchParams(location.search).get('c')||'';
+  return hdr()+`<section class="hero"><div><h1>Zwei Songs.<br>Ein Sieger.</h1><p>Alle reichen ihre Lieblingssongs ein, dann treten sie im K.-o.-Turnier gegeneinander an. Pro Duell wird abgestimmt – bis nur noch ein Song steht. Ohne Anmeldung, direkt im Browser.</p></div>${art}</section>
+  <div class="grid2"><form class="panel" id="fj"><h2>Mitspielen</h2>
+   <label for="jc">Spielcode</label><input id="jc" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD" value="${esc(c.toUpperCase())}">
+   <label for="jn">Dein Name</label><input id="jn" maxlength="30" placeholder="z. B. Mia" value="${esc(S.name||'')}">
+   <button class="blue mt" type="submit">Beitreten</button></form>
+  <form class="panel" id="fh"><h2>Spiel hosten</h2>
+   <label for="th">Thema (optional)</label><input id="th" maxlength="80" placeholder="z. B. Beste Sommerhits">
+   <label for="mx">Songs pro Mitspieler</label><select id="mx"><option>1</option><option selected>2</option><option>3</option><option>5</option><option>10</option></select>
+   <button class="red mt" type="submit">Neues Spiel erstellen</button></form></div>
+  <div class="steps"><div><b>1 · Hosten</b><span class="mut">Thema festlegen und Link teilen – im Discord-Call, im Stream oder beim Spieleabend.</span></div>
+   <div><b>2 · Songs einreichen</b><span class="mut">Links von YouTube, Spotify, SoundCloud, Apple Music oder Suno.</span></div>
+   <div><b>3 · Abstimmen</b><span class="mut">Je zwei Songs im Duell, alle voten am Handy, der Sieger kommt weiter.</span></div></div>`}
+
+const status=()=>`<span class="mut"><span id="dot" class="dot${online?' on':''}"></span><span id="onl">${V?V.online:0}</span> verbunden</span>`;
+
+function vHostLobby(){return hdr(status()+`<button class="ghost" id="end">Spiel beenden</button>`)+`
+  <div class="grid2" style="margin-top:0"><div class="panel"><div class="mut">Spielcode</div><div class="code">${esc(S.code)}</div>
+   <div class="share"><input id="jl" readonly value="${esc(joinUrl())}" aria-label="Einladungslink"><button id="cp">Kopieren</button></div>
+   <form id="fs" class="row mt"><input id="th2" maxlength="80" placeholder="Thema" value="${esc(V.theme)}" aria-label="Thema"><select id="mx2" style="width:auto" aria-label="Songs pro Person">${[1,2,3,5,10].map(n=>`<option ${n===V.max?'selected':''}>${n}</option>`).join('')}</select><button class="ghost">Speichern</button></form></div>
+  <form class="panel" id="fa"><h2>Song hinzufügen</h2>
+   <label for="st">Titel und Interpret</label><input id="st" maxlength="100" placeholder="z. B. Daft Punk – One More Time">
+   <label for="su">Link (optional)</label><input id="su" maxlength="400" inputmode="url" placeholder="https://open.spotify.com/track/…">
+   <button class="mt" type="submit">Hinzufügen</button></form></div>
+  <div class="panel mt"><div class="row"><h2 style="flex:1">Songs im Ring</h2><button class="red" id="go">Battle starten</button></div><div id="dyn"></div></div>`}
+const dynHostLobby=()=>`<p class="mut">${V.songs.length} Songs · ${V.players.length} Mitspieler${V.players.length?': '+V.players.map(esc).join(', '):''}</p>
+  ${V.songs.length?`<ul class="list">${V.songs.map(s=>`<li><span class="t"><b>${esc(s.t)}</b><span class="mut">${esc(s.by)}</span></span><span class="chip">${esc(plat(s.u))}</span>${link(s,'btn ghost x')}<button class="x" data-rm="${esc(s.id)}" aria-label="Entfernen">✕</button></li>`).join('')}</ul>`:'<p>Noch keine Songs. Teile den Link oder füge selbst welche hinzu.</p>'}`;
+
+function corner(s,k,host){return `<div class="corner ${k}" id="c-${k}"><span class="chip">${k==='a'?'Rote':'Blaue'} Ecke · ${esc(plat(s.u))}</span><div class="song">${esc(s.t)}</div><div class="by">von ${esc(s.by)}</div>
+  ${host?embed(s.u):`<div class="pl"></div>`}<div class="row">${link(s)}${!host&&embed(s.u)?`<button class="ghost" data-show="${k}">Player zeigen</button>`:''}</div>
+  <div class="votes"><b id="v-${k}">0</b><span>Stimmen</span></div><div class="bar"><i id="b-${k}"></i></div>
+  ${host?`<div class="row"><button class="ghost" data-plus="${k}" aria-label="Eine Stimme dazu">+1</button><button data-win="${k}">Gewinnt ↑</button></div>`:`<button data-vote="${k}">Dafür stimmen</button>`}</div>`}
+function vPlay(host){return hdr(status()+`<span class="chip">Code ${esc(S.code)}</span>`+(host?'':`<button class="ghost" id="lv">Verlassen</button>`))+`
+  <h2>${esc(V.label)} <span class="mut" style="font-family:Archivo,system-ui,sans-serif;font-size:16px">Duell ${V.duel} von ${V.duels}${V.theme?' · '+esc(V.theme):''}</span></h2>
+  <div class="arena">${corner(V.a,'a',host)}<div class="vs">VS</div>${corner(V.b,'b',host)}</div>
+  ${host?`<div class="tools"><button class="ghost" id="undo" ${V.canUndo?'':'disabled'}>↶ Rückgängig</button><button class="ghost" id="coin">Münze werfen</button><button class="ghost" id="mix">Runde mischen</button><button class="ghost" id="end">Spiel beenden</button></div>
+  <p class="mut">Spielt beide Songs an. Mitspieler stimmen am eigenen Gerät ab, „+1“ zählt Handzeichen. Dann tippst du auf „Gewinnt“. Bei Gleichstand entscheidet die Münze.</p>`:'<p class="mut">Du kannst deine Stimme ändern, bis der Host entscheidet.</p>'}`}
+let flipped=null;
+function flipCoin(side){if(flipped===V.mid)return;flipped=V.mid;const r=(side==='a'?1800:1980)+'deg';
+  const box=document.createElement('div');box.className='coinbox';box.setAttribute('role','status');
+  box.innerHTML=`<div class="coin" style="--r:${r}"><div class="fa">ROTE<br>ECKE</div><div class="fb">BLAUE<br>ECKE</div></div><p></p>`;
+  box.querySelector('p').textContent=(side==='a'?V.a.t:V.b.t)+' gewinnt!';document.body.appendChild(box);setTimeout(()=>box.remove(),4300)}
+function updPlay(){const v=V.votes,t=v[0]+v[1];if(V.coin)flipCoin(V.coin);
+  document.querySelectorAll('[data-win],[data-plus],[data-vote]').forEach(x=>x.disabled=!!V.coin);const cb=$('#coin');if(cb){cb.disabled=!!V.coin;cb.className=(v[0]===v[1]&&t>0)?'red':'ghost'}['a','b'].forEach((k,i)=>{const n=$('#v-'+k),b=$('#b-'+k);if(n)n.textContent=v[i];if(b)b.style.width=(t?v[i]/t*100:0)+'%';
+  const c=$('#c-'+k);if(c&&!V.host){c.classList.toggle('chosen',V.myVote===k);const btn=c.querySelector('[data-vote]');btn.textContent=V.myVote===k?'✓ Deine Stimme':'Dafür stimmen'}})}
+
+function vDone(host){const r=V.ranking,ch=r[0];return hdr(status()+(host?`<button class="ghost" id="reset">Revanche (gleiche Songs)</button><button class="red" id="end">Neues Spiel</button>`:`<button class="ghost" id="lv">Verlassen</button>`))+`
+  <div class="champ"><div>🏆 Siegersong${V.theme?' · '+esc(V.theme):''}</div><div class="song">${esc(ch.t)}</div><div>eingereicht von <b>${esc(ch.by)}</b> ${okUrl(ch.u)?`· <a href="${esc(ch.u)}" target="_blank" rel="noopener">Anhören ↗</a>`:''}</div></div>
+  <div class="panel mt"><div class="row"><h2 style="flex:1">Endstand</h2><button class="ghost" id="copy">Liste kopieren</button>${host?`<button class="ghost" id="undo" ${V.canUndo?'':'disabled'}>↶ Letztes Duell zurück</button>`:''}</div>
+  <ol class="rank">${r.map(s=>`<li><b>${esc(s.t)}</b> <span class="mut">· ${esc(s.by)}</span></li>`).join('')}</ol></div>`}
+
+function vPlayerLobby(){return hdr(status()+`<span class="chip">Code ${esc(S.code)}</span><button class="ghost" id="lv">Verlassen</button>`)+`
+  <div class="panel"><div class="mut">Hallo ${esc(V.me||S.name)}!</div><h2>${V.theme?esc(V.theme):'Freies Thema'}</h2>
+  <form id="fp"><label for="pt">Titel und Interpret</label><input id="pt" maxlength="100"><label for="pu">Link (optional)</label><input id="pu" maxlength="400" inputmode="url" placeholder="https://…"><button class="blue mt" type="submit" id="pb">Einreichen</button></form>
+  <div id="dyn"></div></div>`}
+const dynPlayerLobby=()=>`<p class="mut">${V.nSongs} Songs im Spiel · du hast ${(V.mine||[]).length} von ${V.max} eingereicht. Warte, bis der Host startet.</p>
+  <ul class="list">${(V.mine||[]).map(s=>`<li><span class="t"><b>${esc(s.t)}</b></span><span class="chip">${esc(plat(s.u))}</span><button class="x" data-un="${esc(s.id)}" aria-label="Zurückziehen">✕</button></li>`).join('')}</ul>`;
+
+function render(){
+  if(!S.code){if(shell!=='start'){shell='start';app.innerHTML=vStart();if($('#jc').value)$('#jn').focus()}return}
+  if(!V){if(shell!=='wait'){shell='wait';app.innerHTML=hdr()+`<div class="panel"><h2>Verbinde…</h2><p class="mut">Spiel ${esc(S.code)}</p></div>`}return}
+  const host=!!V.host,key=(host?'h':'p')+V.phase+(V.phase==='play'?V.mid:'');
+  if(key!==shell){shell=key;app.innerHTML=V.phase==='lobby'?(host?vHostLobby():vPlayerLobby()):V.phase==='play'?vPlay(host):vDone(host)}
+  const d=$('#dyn');if(V.phase==='lobby'&&d){d.innerHTML=host?dynHostLobby():dynPlayerLobby();if(!host){const full=(V.mine||[]).length>=V.max;$('#pb').disabled=full;$('#pb').textContent=full?'Limit erreicht':'Einreichen'}}
+  if(V.phase==='play')updPlay();
+  const o=$('#onl');if(o)o.textContent=V.online;dot()}
+
+/* ---------- Eingaben ---------- */
+app.addEventListener('submit',async e=>{e.preventDefault();const id=e.target.id;
+  if(id==='fh'){const r=await api('create',{theme:$('#th').value,max:$('#mx').value});if(r){S={code:r.code,hostKey:r.hostKey,name:S.name};store.set(S);history.replaceState(null,'','/?c='+r.code);connect()}}
+  else if(id==='fj'){const code=$('#jc').value.trim().toUpperCase(),name=$('#jn').value.trim();if(!/^[A-Z]{4}$/.test(code))return toast('Der Code hat 4 Buchstaben');if(!name)return toast('Bitte gib deinen Namen ein');
+    const old=store.get(),r=await api('join',{code,name,pid:old.code===code?old.pid:undefined});if(r){S={code,pid:r.pid,name};store.set(S);history.replaceState(null,'','/?c='+code);connect()}}
+  else if(id==='fa'){if(await H('add',{t:$('#st').value,u:$('#su').value.trim()})){$('#st').value='';$('#su').value='';$('#st').focus()}}
+  else if(id==='fs'){if(await H('settings',{theme:$('#th2').value,max:$('#mx2').value})){shell='';render();toast('Gespeichert')}}
+  else if(id==='fp'){if(await P('submit',{t:$('#pt').value,u:$('#pu').value.trim()})){$('#pt').value='';$('#pu').value='';toast('Eingereicht!')}}});
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(b.id==='go')H('start');
+  else if(b.id==='undo')H('undo');
+  else if(b.id==='coin')H('coin',{mid:V.mid});
+  else if(b.id==='mix')H('mix').then(r=>r&&toast('Restliche Duelle gemischt'));
+  else if(b.id==='reset')H('reset');
+  else if(b.id==='end'){if(!d.sure){d.sure=1;const t=b.textContent;b.textContent='Wirklich beenden?';setTimeout(()=>{if(b.isConnected){delete d.sure;b.textContent=t}},3000);return}H('end').then(()=>leave())}
+  else if(b.id==='lv')leave();
+  else if(b.id==='cp'){navigator.clipboard.writeText(joinUrl()).then(()=>toast('Link kopiert'),()=>{$('#jl').select();toast('Link markiert – jetzt kopieren')})}
+  else if(b.id==='copy'){const txt=V.ranking.map((s,i)=>`${i+1}. ${s.t} (${s.by})${s.u?' '+s.u:''}`).join('\n');navigator.clipboard.writeText((V.theme?'Songduell – '+V.theme+'\n':'')+txt).then(()=>toast('Liste kopiert'),()=>toast('Kopieren nicht möglich'))}
+  else if(d.rm)H('remove',{id:d.rm});
+  else if(d.un)P('unsubmit',{id:d.un});
+  else if(d.plus)H('plus',{side:d.plus});
+  else if(d.win)H('win',{side:d.win,mid:V.mid});
+  else if(d.vote)P('vote',{side:d.vote,mid:V.mid});
+  else if(d.show){const s=V[d.show],pl=b.closest('.corner').querySelector('.pl');pl.innerHTML=embed(s.u);b.remove()}});
+app.addEventListener('input',e=>{if(e.target.id==='jc')e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'')});
+
+/* Start: Link mit anderem Code → zur Beitrittsseite */
+const urlCode=(new URLSearchParams(location.search).get('c')||'').toUpperCase();
+if(S.code&&urlCode&&urlCode!==S.code)S={name:S.name};
+if(S.code)connect();else render();
+}
+</script>
+</body>
+</html>
